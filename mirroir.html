@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>SocialApp - Plateforme Communautaire</title>
+    <!-- Font Awesome 6 (gratuit) pour les icônes -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: #f0f2f5;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* ========== NAVBAR ========== */
+        .navbar {
+            background: #ffffff;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 12px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo h2 {
+            color: #1877f2;
+            font-size: 1.8rem;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 28px;
+            list-style: none;
+        }
+
+        .nav-item {
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #65676b;
+            transition: 0.2s;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .nav-item i {
+            font-size: 24px;
+            margin-bottom: 4px;
+        }
+
+        .nav-item.active {
+            color: #1877f2;
+            border-bottom: 3px solid #1877f2;
+            padding-bottom: 4px;
+        }
+
+        .nav-item:hover:not(.active) {
+            color: #1877f2;
+        }
+
+        /* ========== LAYOUT PRINCIPAL ========== */
+        .main-container {
+            display: flex;
+            flex: 1;
+        }
+
+        /* ========== SIDEBAR ========== */
+        .sidebar {
+            width: 280px;
+            background: white;
+            box-shadow: 2px 0 8px rgba(0,0,0,0.05);
+            padding: 20px 0;
+            height: calc(100vh - 70px);
+            position: sticky;
+            top: 70px;
+            overflow-y: auto;
+            transition: 0.3s;
+        }
+
+        .profile-card {
+            text-align: center;
+            padding: 16px;
+            border-bottom: 1px solid #e4e6eb;
+            margin-bottom: 12px;
+        }
+
+        .avatar {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #1877f2, #42a5f5);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            font-size: 32px;
+            color: white;
+            font-weight: bold;
+            text-transform: uppercase;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .user-name {
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .user-email {
+            font-size: 12px;
+            color: #65676b;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 0 12px;
+        }
+
+        .sidebar-menu li {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 16px;
+            margin: 4px 0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-weight: 500;
+            color: #050505;
+        }
+
+        .sidebar-menu li i {
+            width: 24px;
+            font-size: 1.2rem;
+            color: #1877f2;
+        }
+
+        .sidebar-menu li:hover {
+            background: #f0f2f5;
+        }
+
+        .logout-btn {
+            color: #e41e3f !important;
+        }
+        .logout-btn i {
+            color: #e41e3f !important;
+        }
+
+        /* ========== CONTENU PRINCIPAL (PAGES) ========== */
+        .content-area {
+            flex: 1;
+            padding: 24px 32px;
+            overflow-y: auto;
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .page.active-page {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+
+        /* cartes style */
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 24px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .friend-list, .group-list, .comment-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .friend-item, .group-item, .comment-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px;
+            border-bottom: 1px solid #e4e6eb;
+        }
+
+        .friend-info, .group-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .friend-avatar, .group-avatar {
+            width: 48px;
+            height: 48px;
+            background: #d8e0f0;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #1877f2;
+        }
+
+        button {
+            background: #1877f2;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button.secondary {
+            background: #e4e6eb;
+            color: black;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border: 1px solid #ddd;
+            border-radius: 12px;
+            font-size: 14px;
+        }
+
+        .post-video, .post-document {
+            background: #f7f8fa;
+            border-radius: 12px;
+            padding: 12px;
+            margin-top: 10px;
+        }
+
+        h3 {
+            margin-bottom: 16px;
+            color: #1b1f23;
+        }
+
+        .empty-msg {
+            color: #65676b;
+            text-align: center;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="logo"><h2>SocialApp</h2></div>
+    <ul class="nav-menu">
+        <li class="nav-item" data-nav="accueil"><i class="fas fa-home"></i><span>Accueil</span></li>
+        <li class="nav-item" data-nav="messages"><i class="fas fa-comment-dots"></i><span>Message</span></li>
+        <li class="nav-item" data-nav="videos"><i class="fas fa-video"></i><span>Vidéos</span></li>
+        <li class="nav-item" data-nav="documents"><i class="fas fa-file-alt"></i><span>Documents</span></li>
+        <li class="nav-item" data-nav="commentaires"><i class="fas fa-comments"></i><span>Commentaires</span></li>
+    </ul>
+    <div></div>
+</nav>
+
+<div class="main-container">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="profile-card" id="profileCard">
+            <div class="avatar" id="avatarPreview">👤</div>
+            <div class="user-name" id="displayName">Invité</div>
+            <div class="user-email" id="displayEmail">non connecté</div>
+        </div>
+        <ul class="sidebar-menu">
+            <li data-side="parametre"><i class="fas fa-cog"></i> <span>Paramètre</span></li>
+            <li data-side="ajouterAmis"><i class="fas fa-user-plus"></i> <span>Ajouter amis</span></li>
+            <li data-side="creerGroupe"><i class="fas fa-users"></i> <span>Créer un groupe</span></li>
+            <li data-side="ajouterGroupe"><i class="fas fa-plus-circle"></i> <span>Ajouter un groupe</span></li>
+            <li data-side="seConnecter"><i class="fas fa-sign-in-alt"></i> <span>Se connecter à un compte</span></li>
+            <li data-side="deconnexion" class="logout-btn"><i class="fas fa-sign-out-alt"></i> <span>Déconnexion</span></li>
+        </ul>
+    </aside>
+
+    <div class="content-area" id="contentArea">
+        <!-- PAGE ACCUEIL -->
+        <div id="accueilPage" class="page active-page">
+            <div class="card">
+                <h2><i class="fas fa-globe"></i> Fil d'actualité</h2>
+                <p>Bienvenue sur votre réseau social. Explorez les fonctionnalités via la sidebar !</p>
+                <div style="margin-top: 20px; background:#eef3ff; padding: 16px; border-radius: 16px;">
+                    <i class="fas fa-info-circle"></i> Conseil : connectez-vous ou créez un compte via "Se connecter à un compte" pour personnaliser votre profil.
+                </div>
+            </div>
+        </div>
+
+        <!-- PAGE MESSAGES -->
+        <div id="messagesPage" class="page">
+            <div class="card">
+                <h2><i class="fas fa-envelope"></i> Messages privés</h2>
+                <div id="messagesList">Aucun message pour le moment. Envoyez des messages à vos amis !</div>
+                <textarea id="newMessage" placeholder="Nouveau message..."></textarea>
+                <button id="sendMsgBtn">Envoyer (exemple)</button>
+            </div>
+        </div>
+
+        <!-- PAGE VIDEOS -->
+        <div id="videosPage" class="page">
+            <div class="card">
+                <h2><i class="fas fa-play-circle"></i> Vidéos récentes</h2>
+                <div id="videosContainer">
+                    <div class="post-video"><i class="fas fa-film"></i> <strong>Vidéo du jour</strong><br> <small>Partagez vos moments</small></div>
+                    <div class="post-video"><i class="fab fa-youtube"></i> Tutoriel React JS</div>
+                    <div class="post-video"><i class="fas fa-music"></i> Clip musical exclusif</div>
+                </div>
+                <button id="addVideoDemo" class="secondary">Ajouter une vidéo démo</button>
+            </div>
+        </div>
+
+        <!-- PAGE DOCUMENTS -->
+        <div id="documentsPage" class="page">
+            <div class="card">
+                <h2><i class="fas fa-folder-open"></i> Mes documents</h2>
+                <div id="docsList">
+                    <div class="post-document"><i class="fas fa-file-pdf"></i> Guide utilisateur.pdf</div>
+                    <div class="post-document"><i class="fas fa-file-word"></i> Rapport_annuel.docx</div>
+                </div>
+                <button id="addDocDemo">Ajouter un document exemple</button>
+            </div>
+        </div>
+
+        <!-- PAGE COMMENTAIRES -->
+        <div id="commentairesPage" class="page">
+            <div class="card">
+                <h2><i class="fas fa-comment-dots"></i> Commentaires globaux</h2>
+                <div id="globalComments" class="comment-list"></div>
+                <textarea id="newCommentInput" placeholder="Ajouter un commentaire..."></textarea>
+                <button id="postCommentBtn">Publier un commentaire</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // -------------------- MODEL DONNEES LOCALSTORAGE --------------------
+    let usersDB = [];       // [{ id, name, email, password, avatarInitial }]
+    let currentUser = null; // utilisateur connecté
+    let friendsList = [];   // liste des amis (ids ou objets)
+    let groups = [];        // groupes créés [{ id, name, creatorId, members }]
+    let joinedGroups = [];  // groupes rejoints (id)
+    let messages = [];      // [{ id, fromUserId, toUserId, content, date }] (simulation)
+    let comments = [];      // [{ id, userId, userName, content, date }]
+    let videosList = [];    // stockage vidéos utilisateur (démo)
+    let documentsList = [];
+
+    // initialisation données de démo si vide
+    function initDemoData() {
+        if(!localStorage.getItem("socialapp_users")){
+            usersDB = [
+                { id: "u1", name: "Alice Dupont", email: "alice@example.com", password: "123", avatarInitial: "AD" },
+                { id: "u2", name: "Bob Martin", email: "bob@example.com", password: "123", avatarInitial: "BM" },
+                { id: "u3", name: "Charlie Chaplin", email: "charlie@example.com", password: "123", avatarInitial: "CC" }
+            ];
+            localStorage.setItem("socialapp_users", JSON.stringify(usersDB));
+        } else {
+            usersDB = JSON.parse(localStorage.getItem("socialapp_users"));
+        }
+
+        if(!localStorage.getItem("socialapp_friends")){
+            friendsList = [];
+            localStorage.setItem("socialapp_friends", JSON.stringify(friendsList));
+        } else {
+            friendsList = JSON.parse(localStorage.getItem("socialapp_friends"));
+        }
+
+        if(!localStorage.getItem("socialapp_groups")){
+            groups = [];
+            localStorage.setItem("socialapp_groups", JSON.stringify(groups));
+        } else {
+            groups = JSON.parse(localStorage.getItem("socialapp_groups"));
+        }
+
+        if(!localStorage.getItem("socialapp_joinedGroups")){
+            joinedGroups = [];
+            localStorage.setItem("socialapp_joinedGroups", JSON.stringify(joinedGroups));
+        } else {
+            joinedGroups = JSON.parse(localStorage.getItem("socialapp_joinedGroups"));
+        }
+
+        if(!localStorage.getItem("socialapp_messages")){
+            messages = [];
+            localStorage.setItem("socialapp_messages", JSON.stringify(messages));
+        } else {
+            messages = JSON.parse(localStorage.getItem("socialapp_messages"));
+        }
+
+        if(!localStorage.getItem("socialapp_comments")){
+            comments = [];
+            localStorage.setItem("socialapp_comments", JSON.stringify(comments));
+        } else {
+            comments = JSON.parse(localStorage.getItem("socialapp_comments"));
+        }
+
+        if(!localStorage.getItem("socialapp_videos")){
+            videosList = ["Vidéo inspirante: coucher de soleil", "Recette rapide"];
+            localStorage.setItem("socialapp_videos", JSON.stringify(videosList));
+        } else {
+            videosList = JSON.parse(localStorage.getItem("socialapp_videos"));
+        }
+
+        if(!localStorage.getItem("socialapp_docs")){
+            documentsList = ["Contrat type.pdf", "Note de frais.xlsx"];
+            localStorage.setItem("socialapp_docs", JSON.stringify(documentsList));
+        } else {
+            documentsList = JSON.parse(localStorage.getItem("socialapp_docs"));
+        }
+    }
+
+    function saveAllToLocalStorage(){
+        localStorage.setItem("socialapp_users", JSON.stringify(usersDB));
+        localStorage.setItem("socialapp_friends", JSON.stringify(friendsList));
+        localStorage.setItem("socialapp_groups", JSON.stringify(groups));
+        localStorage.setItem("socialapp_joinedGroups", JSON.stringify(joinedGroups));
+        localStorage.setItem("socialapp_messages", JSON.stringify(messages));
+        localStorage.setItem("socialapp_comments", JSON.stringify(comments));
+        localStorage.setItem("socialapp_videos", JSON.stringify(videosList));
+        localStorage.setItem("socialapp_docs", JSON.stringify(documentsList));
+    }
+
+    // Mise à jour de l'affichage sidebar (profil)
+    function updateSidebarProfile(){
+        if(currentUser){
+            document.getElementById("displayName").innerText = currentUser.name;
+            document.getElementById("displayEmail").innerText = currentUser.email;
+            document.getElementById("avatarPreview").innerText = currentUser.avatarInitial || currentUser.name.charAt(0).toUpperCase();
+        } else {
+            document.getElementById("displayName").innerText = "Invité";
+            document.getElementById("displayEmail").innerText = "non connecté";
+            document.getElementById("avatarPreview").innerHTML = "👤";
+        }
+    }
+
+    // Afficher page selon navbar
+    function showNavPage(pageId){
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active-page'));
+        document.getElementById(pageId + "Page").classList.add('active-page');
+        document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+        document.querySelector(`[data-nav="${pageId}"]`).classList.add('active');
+        // recharger le contenu dynamique de certaines pages si besoin
+        if(pageId === 'commentaires') renderComments();
+        if(pageId === 'messages') renderMessages();
+        if(pageId === 'videos') renderVideos();
+        if(pageId === 'documents') renderDocuments();
+    }
+
+    // -------------------- SIDEBAR PAGES (FONCTIONS SPÉCIFIQUES) --------------------
+    // Menu paramètre
+    function showParametre(){
+        if(!currentUser){
+            alert("Veuillez vous connecter pour modifier vos paramètres.");
+            return;
+        }
+        let newName = prompt("Modifier votre nom complet :", currentUser.name);
+        if(newName && newName.trim()){
+            currentUser.name = newName.trim();
+            currentUser.avatarInitial = currentUser.name.split(' ').map(n=>n[0]).join('').toUpperCase();
+            const userIndex = usersDB.findIndex(u => u.id === currentUser.id);
+            if(userIndex !== -1) usersDB[userIndex] = currentUser;
+            saveAllToLocalStorage();
+            updateSidebarProfile();
+            alert("Profil mis à jour !");
+        }
+    }
+
+    // AJOUTER AMIS : liste de tous les utilisateurs sauf moi
+    function showAjouterAmis(){
+        if(!currentUser){
+            alert("Connectez-vous d'abord pour voir les amis potentiels !");
+            return;
+        }
+        const otherUsers = usersDB.filter(u => u.id !== currentUser.id);
+        let html = `<div class="card"><h3><i class="fas fa-user-friends"></i> Ajouter des amis</h3><div class="friend-list">`;
+        if(otherUsers.length === 0) html += `<div class="empty-msg">Aucun autre utilisateur</div>`;
+        otherUsers.forEach(user => {
+            const isFriend = friendsList.some(f => f.userId === currentUser.id && f.friendId === user.id);
+            html += `
+                <div class="friend-item">
+                    <div class="friend-info">
+                        <div class="friend-avatar">${user.avatarInitial || user.name.charAt(0)}</div>
+                        <div><strong>${user.name}</strong><br><small>${user.email}</small></div>
+                    </div>
+                    ${!isFriend ? `<button class="addFriendBtn" data-id="${user.id}" data-name="${user.name}">Ajouter</button>` : `<span style="color:green;">✓ Ami</span>`}
+                </div>
+            `;
+        });
+        html += `</div></div>`;
+        document.getElementById("contentArea").innerHTML = html;
+        document.querySelectorAll('.addFriendBtn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const friendId = btn.getAttribute('data-id');
+                if(!friendsList.some(f => f.userId === currentUser.id && f.friendId === friendId)){
+                    friendsList.push({ userId: currentUser.id, friendId: friendId });
+                    saveAllToLocalStorage();
+                    alert("Ami ajouté !");
+                    showAjouterAmis(); // refresh
+                }
+            });
+        });
+        // masquer les pages actives mais on est en mode sidebar content
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active-page'));
+    }
+
+    // Créer un groupe
+    function showCreerGroupe(){
+        if(!currentUser){ alert("Connectez-vous"); return; }
+        let groupName = prompt("Nom du groupe :");
+        if(groupName){
+            const newGroup = { id: Date.now().toString(), name: groupName, creatorId: currentUser.id, members: [currentUser.id] };
+            groups.push(newGroup);
+            saveAllToLocalStorage();
+            alert("Groupe créé !");
+            showListeGroupes();
+        } else showListeGroupes();
+    }
+
+    function showAjouterGroupe(){
+        if(!currentUser){ alert("Connectez-vous"); return; }
+        let availableGroups = groups.filter(g => !g.members.includes(currentUser.id));
+        if(availableGroups.length === 0){
+            alert("Aucun groupe disponible à rejoindre. Créez-en un !");
+            showListeGroupes();
+            return;
+        }
+        let html = `<div class="card"><h3>Rejoindre un groupe</h3><div class="group-list">`;
+        availableGroups.forEach(g => {
+            html += `<div class="group-item"><div class="group-info"><div class="group-avatar"><i class="fas fa-users"></i></div><div><strong>${g.name}</strong><br><small>Créé par ${usersDB.find(u=>u.id===g.creatorId)?.name || 'inconnu'}</small></div></div><button class="joinGroupBtn" data-id="${g.id}">Rejoindre</button></div>`;
+        });
+        html += `</div></div>`;
+        document.getElementById("contentArea").innerHTML = html;
+        document.querySelectorAll('.joinGroupBtn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const gid = btn.getAttribute('data-id');
+                const group = groups.find(g => g.id === gid);
+                if(group && !group.members.includes(currentUser.id)){
+                    group.members.push(currentUser.id);
+                    saveAllToLocalStorage();
+                    alert("Vous avez rejoint le groupe !");
+                    showAjouterGroupe();
+                }
+            });
+        });
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active-page'));
+    }
+
+    function showListeGroupes(){
+        let mesGroupes = groups.filter(g => g.members.includes(currentUser?.id));
+        let html = `<div class="card"><h3>Mes groupes</h3><div class="group-list">`;
+        if(mesGroupes.length === 0) html += `<div class="empty-msg">Aucun groupe rejoint</div>`;
+        mesGroupes.forEach(g => {
+            html += `<div class="group-item"><div><i class="fas fa-users"></i> ${g.name}</div><small>Membres: ${g.members.length}</small></div>`;
+        });
+        html += `</div></div>`;
+        document.getElementById("contentArea").innerHTML = html;
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active-page'));
+    }
+
+    // Se connecter / inscription
+    function showSeConnecter(){
+        let action = prompt("1 - Connexion existant \n2 - Créer un compte", "1");
+        if(action === "1"){
+            let email = prompt("Email :");
+            let pwd = prompt("Mot de passe:");
+            let user = usersDB.find(u => u.email === email && u.password === pwd);
+            if(user){
+                currentUser = user;
+                updateSidebarProfile();
+                saveAllToLocalStorage();
+                alert(`Bienvenue ${user.name}`);
+                showNavPage('accueil');
+                window.location.reload(); // refresh pour remettre contenu original mais meilleure cohérence
+            } else alert("Identifiants invalides");
+        } else if(action === "2"){
+            let name = prompt("Nom complet:");
+            let email = prompt("Email:");
+            let pwd = prompt("Mot de passe:");
+            if(name && email && pwd){
+                if(usersDB.find(u => u.email === email)) alert("Email déjà utilisé");
+                else {
+                    let newId = "u"+Date.now();
+                    let newUser = { id: newId, name: name, email: email, password: pwd, avatarInitial: name.split(' ').map(n=>n[0]).join('').toUpperCase() };
+                    usersDB.push(newUser);
+                    saveAllToLocalStorage();
+                    currentUser = newUser;
+                    updateSidebarProfile();
+                    alert("Compte créé et connecté !");
+                    showNavPage('accueil');
+                    window.location.reload();
+                }
+            }
+        }
+    }
+
+    function deconnexion(){
+        currentUser = null;
+        updateSidebarProfile();
+        alert("Déconnecté");
+        showNavPage('accueil');
+        window.location.reload();
+    }
+
+    // Commentaires globaux
+    function renderComments(){
+        const container = document.getElementById("globalComments");
+        if(container){
+            container.innerHTML = "";
+            if(comments.length===0) container.innerHTML = "<div class='empty-msg'>Aucun commentaire, soyez le premier !</div>";
+            comments.slice().reverse().forEach(c => {
+                let div = document.createElement("div");
+                div.className = "comment-item";
+                div.innerHTML = `<div><strong>${c.userName}</strong> <small>${new Date(c.date).toLocaleString()}</small><br>${c.content}</div>`;
+                container.appendChild(div);
+            });
+        }
+    }
+
+    function addComment(content){
+        if(!currentUser){
+            alert("Connectez-vous pour commenter");
+            return false;
+        }
+        if(content.trim()==="") return false;
+        comments.unshift({ id: Date.now(), userId: currentUser.id, userName: currentUser.name, content: content, date: new Date().toISOString() });
+        saveAllToLocalStorage();
+        renderComments();
+        return true;
+    }
+
+    // Messages privés simulation (affichage simple)
+    function renderMessages(){
+        const msgDiv = document.getElementById("messagesList");
+        if(msgDiv){
+            let userMessages = messages.filter(m => m.toUserId === currentUser?.id || (m.fromUserId === currentUser?.id));
+            if(userMessages.length===0) msgDiv.innerHTML = "Aucun message pour le moment.";
+            else {
+                msgDiv.innerHTML = userMessages.map(m => `<div class="post-document"><i class="fas fa-comment"></i> ${m.fromUserId === currentUser?.id ? "Moi" : "Ami"}: ${m.content}</div>`).join("");
+            }
+        }
+    }
+    function sendMessageDemo(){
+        if(!currentUser) { alert("Connectez-vous"); return; }
+        let content = document.getElementById("newMessage")?.value;
+        if(content && friendsList.length>0){
+            let randomFriend = friendsList[0]?.friendId;
+            if(randomFriend){
+                messages.push({ id: Date.now(), fromUserId: currentUser.id, toUserId: randomFriend, content: content, date: new Date() });
+                saveAllToLocalStorage();
+                alert("Message envoyé (simulation)");
+                document.getElementById("newMessage").value = "";
+                renderMessages();
+            } else alert("Ajoutez d'abord des amis !");
+        } else alert("Écrivez un message et ayez au moins un ami");
+    }
+
+    function renderVideos(){
+        const container = document.getElementById("videosContainer");
+        if(container){
+            container.innerHTML = videosList.map(v => `<div class="post-video"><i class="fas fa-video"></i> ${v}</div>`).join("");
+        }
+    }
+    function addVideoDemo(){
+        let newVid = prompt("Titre de la vidéo :");
+        if(newVid){
+            videosList.push(newVid);
+            localStorage.setItem("socialapp_videos", JSON.stringify(videosList));
+            renderVideos();
+        }
+    }
+    function renderDocuments(){
+        const docsDiv = document.getElementById("docsList");
+        if(docsDiv){
+            docsDiv.innerHTML = documentsList.map(d => `<div class="post-document"><i class="fas fa-file"></i> ${d}</div>`).join("");
+        }
+    }
+    function addDocDemo(){
+        let docName = prompt("Nom du document :");
+        if(docName){
+            documentsList.push(docName);
+            localStorage.setItem("socialapp_docs", JSON.stringify(documentsList));
+            renderDocuments();
+        }
+    }
+
+    // gestionnaire sidebar & initialisation
+    function initApp(){
+        initDemoData();
+        const storedUser = null; // on ne garde pas en session on recharge à chaque fois
+        currentUser = null;
+        updateSidebarProfile();
+
+        // Event listeners navbar
+        document.querySelectorAll('.nav-item').forEach(el => {
+            el.addEventListener('click', (e) => {
+                let page = el.getAttribute('data-nav');
+                showNavPage(page);
+            });
+        });
+
+        // Sidebar events
+        document.querySelectorAll('[data-side]').forEach(el => {
+            el.addEventListener('click', (e) => {
+                let action = el.getAttribute('data-side');
+                if(action === 'parametre') showParametre();
+                else if(action === 'ajouterAmis') showAjouterAmis();
+                else if(action === 'creerGroupe') showCreerGroupe();
+                else if(action === 'ajouterGroupe') showAjouterGroupe();
+                else if(action === 'seConnecter') showSeConnecter();
+                else if(action === 'deconnexion') deconnexion();
+            });
+        });
+
+        document.getElementById("sendMsgBtn")?.addEventListener("click", sendMessageDemo);
+        document.getElementById("postCommentBtn")?.addEventListener("click", ()=>{
+            let txt = document.getElementById("newCommentInput")?.value;
+            if(addComment(txt)) document.getElementById("newCommentInput").value = "";
+        });
+        document.getElementById("addVideoDemo")?.addEventListener("click", addVideoDemo);
+        document.getElementById("addDocDemo")?.addEventListener("click", addDocDemo);
+
+        showNavPage('accueil');
+        renderComments();
+        renderMessages();
+        renderVideos();
+        renderDocuments();
+    }
+
+    initApp();
+</script>
+</body>
+</html>
